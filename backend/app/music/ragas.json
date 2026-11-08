@@ -1,0 +1,97 @@
+{
+  "mohanam": {
+    "display_name": "Mohanam",
+    "arohanam": ["S", "R2", "G3", "P", "D2", "S'"],
+    "avarohanam": ["S'", "D2", "P", "G3", "R2", "S"],
+    "vadi": "G3",
+    "samvadi": "D2",
+    "nyasa": ["G3", "P", "D2", "S"],
+    "weak": [],
+    "gamaka_notes": ["G3", "D2"],
+    "phrases": [
+      ["R2", "G3", "P", "G3", "R2", "S"],
+      ["P", "D2", "S", "D2", "P"],
+      ["G3", "P", "D2", "S"],
+      ["S", "R2", "G3", "R2", "S"],
+      ["D2", "P", "G3", "R2", "G3"],
+      ["G3", "R2", "G3", "P", "D2", "P", "G3"],
+      ["P", "G3", "R2", "S", "D2", "P"]
+    ]
+  },
+  "hamsadhwani": {
+    "display_name": "Hamsadhwani",
+    "arohanam": ["S", "R2", "G3", "P", "N3", "S'"],
+    "avarohanam": ["S'", "N3", "P", "G3", "R2", "S"],
+    "vadi": "G3",
+    "samvadi": "N3",
+    "nyasa": ["G3", "P", "N3", "S"],
+    "weak": [],
+    "gamaka_notes": ["G3", "N3"],
+    "phrases": [
+      ["S", "R2", "G3", "P", "N3", "P"],
+      ["G3", "P", "N3", "S", "N3", "P"],
+      ["P", "N3", "S", "N3", "P"],
+      ["N3", "S", "N3", "P", "G3"],
+      ["P", "G3", "R2", "S"],
+      ["R2", "G3", "R2", "S"],
+      ["G3", "R2", "G3", "P", "N3", "P", "G3"]
+    ]
+  },
+  "shankarabharanam": {
+    "display_name": "Shankarabharanam",
+    "arohanam": ["S", "R2", "G3", "M1", "P", "D2", "N3", "S'"],
+    "avarohanam": ["S'", "N3", "D2", "P", "M1", "G3", "R2", "S"],
+    "vadi": "D2",
+    "samvadi": "G3",
+    "nyasa": ["G3", "P", "D2", "S"],
+    "weak": ["R2"],
+    "gamaka_notes": ["G3", "D2"],
+    "phrases": [
+      ["S", "G3", "P", "M1", "G3", "R2", "S"],
+      ["G3", "M1", "P", "D2", "N3", "S", "N3", "D2", "P"],
+      ["S", "R2", "G3", "M1", "P"],
+      ["P", "M1", "G3", "R2", "S"],
+      ["P", "D2", "N3", "S", "N3", "D2", "P"],
+      ["N3", "D2", "P", "M1", "G3", "R2", "G3"],
+      ["M1", "G3", "M1", "P", "D2", "P"]
+    ]
+  },
+  "kalyani": {
+    "display_name": "Kalyani",
+    "arohanam": ["S", "R2", "G3", "M2", "P", "D2", "N3", "S'"],
+    "avarohanam": ["S'", "N3", "D2", "P", "M2", "G3", "R2", "S"],
+    "vadi": "G3",
+    "samvadi": "N3",
+    "nyasa": ["G3", "P", "N3", "S"],
+    "weak": [],
+    "gamaka_notes": ["G3", "M2"],
+    "phrases": [
+      ["P", "M2", "D2", "N3", "S"],
+      ["G3", "M2", "P", "D2", "N3", "D2", "P"],
+      ["P", "M2", "G3", "R2", "S"],
+      ["S", "R2", "G3", "M2", "P"],
+      ["R2", "G3", "M2", "P", "M2", "G3"],
+      ["G3", "M2", "D2", "P", "M2", "G3", "R2"],
+      ["N3", "D2", "P", "M2", "G3", "R2", "S"]
+    ]
+  },
+  "mayamalavagowla": {
+    "display_name": "Mayamalavagowla",
+    "arohanam": ["S", "R1", "G3", "M1", "P", "D1", "N3", "S'"],
+    "avarohanam": ["S'", "N3", "D1", "P", "M1", "G3", "R1", "S"],
+    "vadi": "G3",
+    "samvadi": "N3",
+    "nyasa": ["G3", "P", "N3", "S"],
+    "weak": [],
+    "gamaka_notes": ["R1", "D1"],
+    "phrases": [
+      ["S", "R1", "G3", "M1", "P"],
+      ["G3", "M1", "P", "D1", "N3", "D1", "P"],
+      ["D1", "N3", "S", "R1", "S", "N3", "D1", "P"],
+      ["M1", "G3", "R1", "S"],
+      ["G3", "R1", "S", "N3", "D1", "P"],
+      ["S", "R1", "G3", "R1", "G3", "M1", "G3"],
+      ["P", "M1", "G3", "M1", "R1", "S"]
+    ]
+  }
+}
