@@ -65,4 +65,4 @@ The music engine and demo work. Accounts and saved tunes (`app/main.py`) are unf
 
 ## AI use
 
-The demo page, music API, tests and this README were written with Claude in January 2027.
+The demo page and its drawings, music API, tests and this README were written with Claude in January 2027.

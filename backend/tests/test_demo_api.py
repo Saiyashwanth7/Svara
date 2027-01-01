@@ -84,3 +84,8 @@ def test_demo_does_not_load_the_database_or_settings():
         "assert not {'sqlalchemy', 'redis', 'app.core.config'} & set(sys.modules)"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_page_files_are_served():
+    for name in ("style.css", "app.js", "art.svg", "toran.svg", "muggu.svg", "logo.svg", "fonts/ntr-latin.woff2"):
+        assert client.get(f"/static/{name}").status_code == 200, name

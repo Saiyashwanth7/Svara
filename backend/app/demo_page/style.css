@@ -1,0 +1,127 @@
+@font-face { font-family: "Ravi Prakash"; src: url(fonts/ravi-prakash-latin.woff2); font-display: swap; }
+@font-face { font-family: "Ravi Prakash"; src: url(fonts/ravi-prakash-telugu.woff2); unicode-range: U+0C00-0C7F; font-display: swap; }
+@font-face { font-family: "NTR"; src: url(fonts/ntr-latin.woff2); font-display: swap; }
+
+/* Every raga has its own ground and sari. The .for- lines colour its symbol. */
+body { --ink: #17100d; --bg: #f5a80c; --sari: #e0322b; --edge: #ffc61a; --blouse: #0b8f7a; --now: #ff6a13; }
+[data-raga="hamsadhwani"] { --bg: #63c9c1; --sari: #ffc61a; --edge: #e0322b; --blouse: #b81f5c; }
+[data-raga="shankarabharanam"] { --bg: #93abf2; --sari: #7c2f9e; --blouse: #e0322b; }
+[data-raga="kalyani"] { --bg: #f8a5ba; --sari: #0b8f7a; --blouse: #b81f5c; }
+[data-raga="mohanam"] { --bg: #b0d44c; --sari: #1d5bb8; --blouse: #e0322b; }
+use { --a: #e0322b; --b: #ffc61a; --c: #0b8f7a; }
+.for-hamsadhwani { --b: #ff6a13; } .for-kalyani { --a: #ec3f78; } .for-mohanam { --b: #1d5bb8; --a: #ffc61a; }
+
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #fff; color: var(--ink); font: 19px/1.35 "NTR", "Trebuchet MS", sans-serif; overflow-x: clip; }
+h1, h2, .big, #name { font-family: "Ravi Prakash", "Trebuchet MS", sans-serif; font-weight: 400; }
+p { margin: 0; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 4px solid #1d5bb8; outline-offset: 2px; }
+
+/* the drawings; #art only holds them, and must not be display: none or their clip paths stop working */
+.face, #face-art { overflow: visible; }
+#art { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ink, .lobe { fill: #17100d; } .lobe { stroke: #fff; stroke-width: .8; }
+.line { stroke: #17100d; stroke-width: 4; stroke-linejoin: round; } .small { stroke-width: 3; } .tiny { stroke-width: 2; }
+.tube { fill: none; stroke-linecap: round; stroke-linejoin: round; } .shine { stroke: #fff; stroke-width: 1.3; fill: none; opacity: .8; } .shine2 { fill: #fff; opacity: .8; }
+.ground { fill: var(--bg); transition: fill .5s; } .muggu { fill: none; stroke: #fff; stroke-width: 2; }
+.skin { fill: #eebb8c; } .sari { fill: var(--sari); } .edge { fill: var(--edge); } .blouse, .bangle { fill: var(--blouse); }
+.wood { fill: #b5502a; } .glow { fill: #dd8046; } .gold { fill: #ffc61a; } .white { fill: #fff; } .red, .lip { fill: #d3201f; }
+.petal { fill: #f58fb4; } .petal2 { fill: #fbd0de; }
+.reed { fill: #eab04c; } .wood2 { fill: #7a2d14; } .blouse0 { fill: #0b8f7a; }
+.string { stroke: #fff3cf; stroke-width: 1.4; fill: none; }
+.a { fill: var(--a); } .b { fill: var(--b); } .c { fill: var(--c); } .pt, .pc { fill: var(--petal, #fff); }
+.lid { animation: blink 5.5s infinite; }
+.playing .string { animation: hum .09s infinite alternate; }
+@keyframes blink { 0%, 95% { opacity: 0; } 96%, 98.5% { opacity: 1; } 99%, 100% { opacity: 0; } }
+@keyframes hum { to { transform: translateX(1.6px); } }
+
+/* banner: the face, the title, and the braid that app.js draws along the bottom */
+.banner { position: relative; display: flex; gap: 48px; align-items: flex-end; padding: 92px max(32px, calc(50vw - 628px)) 26px calc(max(32px, 50vw - 628px) + 56px);
+  background: url(muggu.svg) repeat-x center bottom 5px, url(toran.svg) repeat-x center -8px, var(--bg); border-bottom: 4px solid var(--ink); transition: background-color .5s; }
+.face { position: relative; flex: none; width: 270px; aspect-ratio: 510 / 645; }
+.words { align-self: flex-start; padding-top: 14px; } .words p { max-width: 27em; font-size: 23px; line-height: 1.3; }
+h1 { font-size: clamp(64px, 8vw, 112px); line-height: 1; margin: 0 0 14px; white-space: nowrap; }
+.logo { width: 1.35em; height: 1.35em; margin: -.2em .04em -.3em -.14em; }
+.emblem { align-self: flex-start; flex: none; width: 168px; height: 168px; margin: 14px 0 0 auto; }
+#jada { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+form { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 56px; max-width: 1320px; margin: 0 auto; padding: 12px 32px 22px; }
+fieldset { border: 0; margin: 0; padding: 0; } legend { font-size: 17px; padding: 0; }
+
+.ragas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.ragas label { position: relative; display: grid; justify-items: center; padding: 8px 2px 4px; border: 4px solid transparent; border-radius: 26px 18px 28px 16px; cursor: pointer; font-size: 14px; letter-spacing: -.02em; line-height: 1.15; text-align: center; }
+.ragas svg { width: 64px; height: 64px; margin-bottom: 4px; }
+input[type="radio"] { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; margin: 0; cursor: pointer; }
+.ragas label:hover { border-color: rgb(23 16 13 / .35); }
+.ragas label:has(:checked) { background: var(--bg); border-color: var(--ink); }
+label:has(:focus-visible) { outline: 4px solid #1d5bb8; outline-offset: 2px; }
+#about, #mood { margin-top: 10px; min-height: 1.35em; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.chips label { position: relative; padding: 9px 18px 7px; border: 3px solid var(--ink); border-radius: 22px 16px 24px 14px; cursor: pointer; }
+.chips label:has(:checked) { background: var(--ink); color: #fff; }
+.last { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-top: 14px; }
+
+/* the instrument list */
+.picker { position: relative; flex: 0 1 236px; } #picklabel { display: block; font-size: 17px; margin-bottom: 4px; }
+#pick { display: flex; align-items: center; gap: 10px; width: 100%; height: 64px; padding: 0 14px 0 8px; font: inherit; font-size: 20px; color: inherit; text-align: left; background: var(--bg); border: 4px solid var(--ink); border-radius: 26px 18px 28px 16px; cursor: pointer; transition: background-color .5s; }
+.pic { flex: none; width: 48px; height: 48px; } #pickname { flex: 1; padding-top: 4px; line-height: 1.05; }
+.arrow { flex: none; width: 24px; fill: var(--ink); transition: rotate .2s; } #pick[aria-expanded="true"] .arrow { rotate: 180deg; }
+#menu { position: absolute; z-index: 20; left: 0; top: calc(100% + 8px); width: 372px; max-width: calc(100vw - 32px); display: grid; grid-template-columns: 1fr 1fr; gap: 2px 4px; padding: 34px 10px 34px;
+  background: url(muggu.svg) repeat-x center 8px, url(muggu.svg) repeat-x center bottom 8px, linear-gradient(var(--bg) 26px, #fff 26px calc(100% - 26px), var(--bg) calc(100% - 26px)); border: 4px solid var(--ink); border-radius: 26px 18px 28px 16px; box-shadow: 7px 7px 0 rgb(23 16 13 / .22); animation: drop .18s ease-out; }
+#menu.up { top: auto; bottom: 72px; }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
+#menu label { position: relative; display: flex; align-items: center; gap: 8px; height: 50px; padding: 2px 8px 0 4px; line-height: 1.05; border: 3px solid transparent; border-radius: 18px 14px 20px 12px; cursor: pointer; }
+#menu svg { flex: none; width: 42px; height: 42px; }
+#menu label:hover { border-color: rgb(23 16 13 / .35); } #menu label:has(:checked) { background: var(--bg); border-color: var(--ink); }
+.big { height: 64px; padding: 4px 28px 0; font-size: 26px; color: #fff; background: var(--ink); border: 0; border-radius: 24px 16px 26px 18px; cursor: pointer; flex: 1 1 220px; }
+.big:hover { background: #4a1210; } .big:disabled { opacity: .65; cursor: wait; }
+#status { margin-top: 10px; min-height: 1.35em; } #status.error { display: inline-block; padding: 6px 12px 4px; background: #fff; border: 3px solid #c11a1a; border-radius: 14px; }
+
+/* flowers you can press, on the braid and on the strings */
+#flowers button, #strings button { position: absolute; z-index: 3; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.bloom { display: block; } .note, button .bloom { transform-origin: center; transform-box: fill-box; transition: scale .15s; }
+.now { --petal: var(--now); } .note.now, button.now .bloom, #flowers button:hover .bloom, #strings button:hover .bloom { scale: 1.25; }
+.bloom text, .note text { font: 27px "NTR", sans-serif; text-anchor: middle; fill: var(--ink); }
+#flowers svg, #strings svg { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+
+/* the tambura: a fixed gourd and peg box, with a neck that stretches between them */
+.tambura { --h: 224px; position: relative; height: var(--h); background: url(muggu.svg) repeat-x center 5px, url(muggu.svg) repeat-x center bottom 5px, var(--bg); border-top: 4px solid var(--ink); }
+.gourd, .pegs { position: absolute; top: 3%; height: 94%; } .gourd { left: max(16px, calc(50vw - 650px)); width: calc(var(--h) * 1.153); } .pegs { right: max(16px, calc(50vw - 650px)); top: 15%; height: 57%; width: calc(var(--h) * .412); }
+.neck { position: absolute; left: calc(max(16px, 50vw - 650px) + var(--h) * 1.1); right: calc(max(16px, 50vw - 650px) + var(--h) * .36); top: 36.5%; height: 27%; display: grid; align-content: space-evenly; background: #b5502a; border: solid var(--ink); border-width: 4px 0; }
+.neck i { height: 2px; background: #fff3cf; } .playing .neck i { animation: thrum .08s infinite alternate; } .playing .neck i:nth-child(even) { animation-direction: alternate-reverse; }
+@keyframes thrum { to { transform: translateY(2px); } }
+#strings { position: absolute; inset: 0; }
+main { background: #fff; }
+.player { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; padding: 10px max(32px, calc(50vw - 628px)); background: #fff; border-block: 3px solid var(--ink); }
+.round { flex: none; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 4px solid var(--ink); border-radius: 50%; background: var(--bg); cursor: pointer; } .round svg { width: 26px; fill: var(--ink); }
+#name { font-size: 24px; padding-top: 4px; }
+#seek { flex: 1 1 180px; height: 44px; accent-color: var(--ink); cursor: pointer; }
+#time { min-width: 5.5em; padding-top: 3px; font-variant-numeric: tabular-nums; }
+a { color: inherit; text-underline-offset: 4px; } #download { padding: 12px 0 9px; }
+.page { max-width: 1320px; margin: 0 auto; padding: 24px 32px 48px; }
+.key { max-width: 46em; }
+h2 { margin: 30px 0 6px; font-size: 32px; line-height: 1.1; }
+.phrases { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; } .phrases.long { grid-template-columns: 1fr; }
+.phrases button { display: block; width: 100%; height: 132px; padding: 0; border: 3px solid transparent; border-radius: 30px 22px 34px 20px; background: color-mix(in srgb, var(--bg) 30%, #fff); cursor: pointer; }
+.phrases button:hover { border-color: var(--ink); } .phrases button.on { background: var(--bg); border-color: var(--ink); }
+.phrases svg { display: block; width: 100%; height: 100%; } .thread { fill: none; stroke: #0b7a3c; stroke-width: 5; stroke-linecap: round; }
+footer { padding: 24px max(32px, calc(50vw - 628px)) 32px; background: var(--ink); color: #fff; font-size: 17px; } footer p { max-width: 46em; } footer p + p { margin-top: 6px; }
+
+@media (max-width: 1020px) {
+  .banner { gap: 30px; } .emblem { display: none; } .face { width: 220px; }
+  form { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 700px) {
+  .banner { padding: 88px 14px 26px 42px; gap: 14px; } .face { width: 146px; margin-bottom: 74px; }
+  .words { padding: 0 0 74px; } .words p { font-size: 17px; line-height: 1.25; } h1 { font-size: 46px; white-space: normal; margin-bottom: 8px; } .logo { width: 1.15em; height: 1.15em; margin-right: 0; }
+  form { padding: 14px 16px 22px; } .chips label { padding-inline: 14px; }
+  .ragas { grid-template-columns: repeat(6, minmax(0, 1fr)); } .ragas label { grid-column: span 2; } .ragas label:nth-child(n + 4) { grid-column: span 3; }
+  .picker { flex-basis: 100%; }
+  .tambura { --h: 164px; } .gourd { left: -96px; } .neck { left: 84px; right: 38px; } .pegs { right: -20px; }
+  .page { padding: 18px 16px 36px; } .phrases { grid-template-columns: 1fr; } .phrases button { height: 116px; }
+  .player { padding: 8px 16px; gap: 2px 12px; } #name { flex: 1 1 60%; font-size: 21px; } #seek { flex: 1 1 100%; order: 5; height: 34px; } footer { padding-inline: 16px; }
+}
+@media (max-width: 350px) { h1 { font-size: 38px; } .face { width: 122px; } .words p { font-size: 16px; } .ragas label { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { *, .playing .neck i { animation: none !important; transition: none !important; } .lid { opacity: 0; } }
