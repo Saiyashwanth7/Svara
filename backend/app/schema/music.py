@@ -35,3 +35,7 @@ class RenderParams(BaseModel):
     sa: int = Field(60, ge=36, le=72, description="MIDI note for Sa, 60 = C4")
     drone: bool = True
     gamaka: bool = True
+
+
+class TuneParams(CompositionParams, RenderParams):
+    """Everything needed to compose a tune and play it."""

@@ -6,7 +6,7 @@ from .raga import Raga
 from dataclasses import dataclass, field
 from collections import deque
 
-from rhythm import make_rhythm, make_rhythm_long
+from .rhythm import make_rhythm, make_rhythm_long
 
 
 @dataclass

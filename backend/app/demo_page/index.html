@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Svara: compose a raga tune</title>
+<style>
+:root { --bg:#eef3f0; --ink:#12312a; --soft:#50685f; --line:#c3d1ca; --panel:#fff; --now:#f5b62e; --btn:#12503f; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Segoe UI",system-ui,sans-serif; }
+main { max-width:960px; margin:0 auto; padding:32px 16px 64px; }
+h1 { font-size:2.25rem; line-height:1.1; margin:0; }
+.lead { margin:8px 0 24px; max-width:60ch; color:var(--soft); }
+form { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; align-items:end; }
+label { display:block; font-weight:600; font-size:.9rem; }
+select { display:block; width:100%; min-height:44px; margin-top:4px; padding:8px; font:inherit; color:inherit; background:var(--panel); border:1px solid #7d938a; border-radius:6px; }
+button { min-height:48px; padding:10px 24px; font:inherit; font-weight:600; color:#fff; background:var(--btn); border:0; border-radius:6px; cursor:pointer; }
+button:hover { background:#0b3a2d; } button:disabled { opacity:.6; cursor:wait; }
+:focus-visible { outline:3px solid var(--now); outline-offset:2px; }
+.hint { grid-column:1/-1; margin:0; color:var(--soft); }
+#status { min-height:1.5em; margin:12px 0; } #status.error { color:#9c1c1c; font-weight:600; }
+.player { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-bottom:8px; }
+audio { flex:1 1 320px; min-width:0; max-width:100%; } a { color:var(--btn); }
+h2 { font-size:1.1rem; margin:24px 0 8px; }
+.phrases { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; }
+.phrases.long { grid-template-columns:1fr; }
+.phrase { display:flex; background:var(--panel); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+.note { flex:1 1 0; min-width:0; padding:14px 0 10px 4px; border-left:1px solid var(--line); position:relative; line-height:1.2; }
+.note:first-child { border-left:0; }
+.note sub { font-size:.6em; color:var(--soft); } .note.now { background:var(--now); } .note.now sub { color:var(--ink); }
+.up::before, .down::after { content:""; position:absolute; left:8px; width:4px; height:4px; border-radius:50%; background:currentColor; }
+.up::before { top:7px; } .down::after { bottom:4px; }
+.key { color:var(--soft); font-size:.9rem; margin-top:24px; }
+[hidden] { display:none !important; }
+@media (max-width:640px) { form { grid-template-columns:1fr 1fr; } form button { grid-column:1/-1; } .phrases { grid-template-columns:1fr; } .note { padding-left:2px; font-size:.85rem; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Svara</h1>
+  <p class="lead">Composes a new tune that follows the rules of a Carnatic raga, then plays it. It works from written rules and weighted random choices, not a trained AI model.</p>
+  <form id="form">
+    <label>Raga <select id="raga"></select></label>
+    <label>Style <select id="style"></select></label>
+    <label>Instrument <select id="instrument"></select></label>
+    <button id="go" disabled>Compose</button>
+    <p class="hint" id="scale"></p>
+    <p class="hint" id="about"></p>
+  </form>
+  <p id="status" role="status">Loading…</p>
+  <section id="result" hidden>
+    <div class="player"><audio id="audio" controls></audio><a id="download">Download mp3</a></div>
+    <p class="hint">Change the instrument to hear this same tune played differently.</p>
+    <div id="score"></div>
+    <p class="key">Each box is one phrase, and wider notes last longer. A dot above means the higher octave, a dot below the lower one.</p>
+  </section>
+</main>
+<script>
+const API = "/api/v1/music";
+const $ = id => document.getElementById(id);
+const title = s => (s[0].toUpperCase() + s.slice(1)).replaceAll("_", " ");
+let options, tune, cells = [], job = 0;
+
+async function request(path, params) {
+  let res;
+  try { res = await fetch(`${API}${path}?${new URLSearchParams(params)}`); }
+  catch { throw new Error("Could not reach the server. Check your connection and try again."); }
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(typeof body.detail === "string" ? body.detail : "The tune could not be made. Try again.");
+  }
+  return res;
+}
+
+function say(text, isError = false) {
+  $("status").textContent = text;
+  $("status").className = isError ? "error" : "";
+}
+
+function describe() {
+  const raga = options.ragas.find(r => r.key === $("raga").value);
+  $("scale").textContent = `${raga.name} goes up ${raga.arohanam.join(" ")} and comes down ${raga.avarohanam.join(" ")}.`;
+  $("about").textContent = options.styles.find(s => s.key === $("style").value).description;
+}
+
+function drawNote(note) {
+  const el = document.createElement("span");
+  const name = note.swara.replace(/[',]/g, "");
+  el.className = "note" + (note.swara.includes("'") ? " up" : note.swara.includes(",") ? " down" : "");
+  el.style.flexGrow = note.beats;
+  el.append(name[0]);
+  if (name[1]) { const sub = document.createElement("sub"); sub.textContent = name[1]; el.append(sub); }
+  cells.push({ el, start: note.start, end: note.start + note.beats });
+  return el;
+}
+
+function drawScore() {
+  cells = [];
+  $("score").replaceChildren(...tune.sections.flatMap(section => {
+    const heading = document.createElement("h2");
+    heading.textContent = section.name;
+    const box = document.createElement("div");
+    box.className = "phrases" + (tune.style === "alapana" ? " long" : "");
+    box.append(...section.phrases.map(phrase => {
+      const row = document.createElement("div");
+      row.className = "phrase";
+      row.append(...phrase.notes.map(drawNote));
+      return row;
+    }));
+    return [heading, box];
+  }));
+}
+
+async function play(newTune) {
+  const mine = ++job;  // ignore an older request that finishes late
+  const audio = $("audio");
+  audio.pause();
+  $("go").disabled = true;
+  say(newTune ? "Composing…" : "Changing the instrument…");
+  const slow = setTimeout(() => say("Still working. The server may be waking up, which can take a minute."), 5000);
+  try {
+    const choice = newTune
+      ? { raga: $("raga").value, style: $("style").value, cycles: 6 }
+      : { raga: tune.key, style: tune.style, cycles: tune.cycles, seed: tune.seed };
+    const next = newTune ? { ...await (await request("/tune", choice)).json(), key: choice.raga } : tune;
+    const res = await request("/audio", { ...choice, seed: next.seed, instrument: $("instrument").value });
+    const blob = await res.blob();
+    if (mine !== job) return;
+    tune = next;
+    if (audio.src) URL.revokeObjectURL(audio.src);
+    audio.src = $("download").href = URL.createObjectURL(blob);
+    $("download").download = `svara-${tune.key}-${tune.style}-${tune.seed}.mp3`;
+    drawScore();
+    $("result").hidden = false;
+    say(`${tune.raga}, ${title(tune.style)}. Tune number ${tune.seed}.`);
+    audio.play().catch(() => {});  // some browsers want a second tap on play
+  } catch (error) {
+    if (mine === job) say(error.message, true);
+  } finally {
+    clearTimeout(slow);
+    if (mine === job) $("go").disabled = false;
+  }
+}
+
+function follow() {  // light up the note being played
+  const audio = $("audio");
+  if (tune) {
+    const beat = audio.currentTime * tune.suggested_bpm / 60;
+    const on = !audio.ended && audio.currentTime > 0;
+    for (const c of cells) c.el.classList.toggle("now", on && beat >= c.start && beat < c.end);
+  }
+  if (!audio.paused) requestAnimationFrame(follow);
+}
+
+$("form").addEventListener("submit", e => { e.preventDefault(); play(true); });
+$("instrument").addEventListener("change", () => { if (tune) play(false); });
+$("raga").addEventListener("change", describe);
+$("style").addEventListener("change", describe);
+for (const event of ["play", "seeked", "ended"]) $("audio").addEventListener(event, follow);
+
+(async () => {
+  const slow = setTimeout(() => say("The server is waking up. This can take a minute."), 4000);
+  try {
+    options = await (await request("/options", {})).json();
+    const fill = (id, items) => $(id).append(...items.map(([value, text]) => new Option(text, value)));
+    fill("raga", options.ragas.map(r => [r.key, r.name]));
+    fill("style", options.styles.map(s => [s.key, title(s.key)]));
+    fill("instrument", options.instruments.filter(i => i !== "guitar").map(i => [i, title(i)]));
+    describe();
+    $("go").disabled = false;
+    say("Pick a raga and press Compose.");
+  } catch (error) { say(error.message, true); }
+  finally { clearTimeout(slow); }
+})();
+</script>
+</body>
+</html>
