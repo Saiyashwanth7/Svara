@@ -2,6 +2,8 @@
 
 Svara composes new tunes that follow the rules of a Carnatic raga, and plays them.
 
+**Live demo:** https://svara-dgmd.onrender.com (free server, so the first visit can take about a minute)
+
 It uses written rules and weighted random choices. It is not a trained AI model.
 
 - **5 ragas:** Mohanam, Hamsadhwani, Shankarabharanam, Kalyani, Mayamalavagowla

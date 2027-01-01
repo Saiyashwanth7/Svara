@@ -6,7 +6,7 @@ from .midi import BEND_RANGE
 import mido
 
 AUDIO_TYPES = {"wav": "audio/wav", "mp3": "audio/mpeg"}
-SAMPLE_RATE = 44100
+SAMPLE_RATE = 24000  # these instruments have almost no sound above 12 kHz
 
 
 def find_soundfont() -> str | None:
@@ -87,7 +87,7 @@ def render_audio(midi_bytes: bytes, fmt: str = "wav") -> bytes:
             synth.control_change(msg.channel, msg.control, msg.value)
     advance(now + 2.0)  # let the last note ring out
 
-    audio = np.concatenate(chunks)
+    audio = np.concatenate(chunks).mean(axis=1)  # mono: both sides are the same
     peak = float(np.abs(audio).max()) or 1.0
     audio = audio * (0.9 / peak)  # normalise so every instrument has a sensible level
 

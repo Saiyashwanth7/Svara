@@ -117,18 +117,21 @@ async function play(newTune) {
   audio.pause();
   $("go").disabled = true;
   say(newTune ? "Composing…" : "Changing the instrument…");
-  const slow = setTimeout(() => say("Still working. The server may be waking up, which can take a minute."), 5000);
+  const slow = setTimeout(() => say("Still working. This free server is slow, so it can take up to a minute."), 5000);
   try {
     const choice = newTune
       ? { raga: $("raga").value, style: $("style").value, cycles: 6 }
       : { raga: tune.key, style: tune.style, cycles: tune.cycles, seed: tune.seed };
     const next = newTune ? { ...await (await request("/tune", choice)).json(), key: choice.raga } : tune;
-    const res = await request("/audio", { ...choice, seed: next.seed, instrument: $("instrument").value });
+    const sound = { ...choice, seed: next.seed, instrument: $("instrument").value };
+    // wav is much quicker to make than mp3, so mp3 is only made for a download
+    const res = await request("/audio", { ...sound, format: "wav" });
     const blob = await res.blob();
     if (mine !== job) return;
     tune = next;
     if (audio.src) URL.revokeObjectURL(audio.src);
-    audio.src = $("download").href = URL.createObjectURL(blob);
+    audio.src = URL.createObjectURL(blob);
+    $("download").href = `${API}/audio?${new URLSearchParams({ ...sound, format: "mp3" })}`;
     $("download").download = `svara-${tune.key}-${tune.style}-${tune.seed}.mp3`;
     drawScore();
     $("result").hidden = false;
